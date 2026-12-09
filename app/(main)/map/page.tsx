@@ -1,8 +1,7 @@
 import type { Metadata } from 'next'
 import { requireSession } from '@/lib/auth'
-import { getStores } from '@/lib/stores'
 import PageHeader from '@/components/ui/PageHeader'
-import { StoreMap } from '@/components/maps'
+import StoreMap from '@/components/maps/StoreMap'
 
 export const metadata: Metadata = {
   title: '매장 지도'
@@ -10,18 +9,15 @@ export const metadata: Metadata = {
 
 export default async function MapPage() {
   await requireSession()
-  const stores = await getStores()
 
   return (
-    <div className="flex h-full flex-col space-y-5">
+    <div className="space-y-5">
       <PageHeader
         eyebrow="Field map"
         title="매장 지도"
-        description={`전국 ${stores.length}개 매장 / 마커를 클릭하면 상세로 이동합니다`}
+        description="지도를 움직이면 보이는 영역의 매장만 가져옵니다 / 마커를 누르면 상세로 이동합니다"
       />
-      <div className="ui-card flex-1 overflow-hidden p-0">
-        <StoreMap stores={stores} />
-      </div>
+      <StoreMap />
     </div>
   )
 }

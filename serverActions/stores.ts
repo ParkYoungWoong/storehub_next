@@ -5,7 +5,6 @@ import { STORES_TAG } from '@/lib/stores'
 
 // 매장의 운영 상태를 바꿉니다.
 export async function changeStoreStatus(formData: FormData) {
-  // 서버 액션은 누구나 호출할 수 있는 엔드포인트이므로, 여기서도 인증을 확인합니다.
   await requireSession()
 
   const storeId = String(formData.get('storeId'))
@@ -24,7 +23,5 @@ export async function changeStoreStatus(formData: FormData) {
   )
   if (!res.ok) throw new Error('매장의 운영 상태를 바꾸지 못했습니다.')
 
-  // 매장 데이터로 만든 캐시(목록, 상세, 대시보드 집계)를 만료하고,
-  // 지금 보고 있는 화면을 최신 데이터로 다시 그려서 응답합니다.
-  updateTag(STORES_TAG)
+  updateTag(STORES_TAG) // 매장 캐시를 만료하고, 지금 보고 있는 화면을 새 데이터로 다시 출력합니다.
 }

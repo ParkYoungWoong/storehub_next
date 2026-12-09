@@ -1,6 +1,6 @@
 import 'server-only'
 import { cacheLife, cacheTag } from 'next/cache'
-import type { Store, Summary, RegionSales, PieDatum, LinePoint } from '@/types'
+import type { Store } from '@/types'
 
 // 캐시 함수 안에서는 쿠키 같은 요청 시점의 값을 읽을 수 없습니다.
 // 그래서 인증은 페이지에서 확인하고(requireSession), 여기에는 식별자만 인수로 전달합니다.
@@ -10,7 +10,7 @@ export const STORES_TAG = 'stores'
 
 const BASE_URL = process.env.API_BASE_URL
 
-// 전체 매장 (목록, 지도, 대시보드 집계가 함께 사용)
+// 전체 매장
 export async function getStores(): Promise<Store[]> {
   'use cache'
   cacheTag(STORES_TAG)
@@ -33,8 +33,10 @@ export async function getStore(storeId: string): Promise<Store | null> {
   return res.json()
 }
 
-// 대시보드: KPI 요약
-export async function getSummary(): Promise<Summary> {
+// 대시보드의 금액은 모두 억원 단위입니다. (매장 데이터의 매출은 만원 단위)
+
+// 대시보드: 요약 숫자
+export async function getSummary() {
   'use cache'
   cacheTag(STORES_TAG)
   cacheLife('hours')
@@ -44,13 +46,13 @@ export async function getSummary(): Promise<Summary> {
   return {
     totalStores: stores.length,
     activeStores: stores.filter(s => s.status === '운영중').length,
-    totalSales,
-    avgSales: Math.round(totalSales / stores.length)
+    totalSales: Math.round(totalSales / 10000),
+    avgSales: Math.round(totalSales / stores.length / 1000) / 10 // 소수 첫째 자리까지
   }
 }
 
 // 대시보드: 지역별 매출 (매출이 큰 순서)
-export async function getRegionSales(): Promise<RegionSales[]> {
+export async function getRegionSales() {
   'use cache'
   cacheTag(STORES_TAG)
   cacheLife('hours')
@@ -61,26 +63,12 @@ export async function getRegionSales(): Promise<RegionSales[]> {
     map.set(s.region, (map.get(s.region) || 0) + s.totalSales)
   }
   return [...map.entries()]
-    .map(([region, total]) => ({ region, total }))
+    .map(([region, total]) => ({ region, total: Math.round(total / 10000) }))
     .sort((a, b) => b.total - a.total)
 }
 
-// 대시보드: 지역별 매출 비중 (상위 6개 지역 + 나머지는 '기타')
-export async function getRegionShare(): Promise<PieDatum[]> {
-  'use cache'
-  cacheTag(STORES_TAG)
-  cacheLife('hours')
-
-  const regionSales = await getRegionSales()
-  const top = regionSales
-    .slice(0, 6)
-    .map(r => ({ name: r.region, value: r.total }))
-  const rest = regionSales.slice(6).reduce((acc, r) => acc + r.total, 0)
-  return rest > 0 ? [...top, { name: '기타', value: rest }] : top
-}
-
-// 대시보드: 월별 전체 매출 추이
-export async function getMonthlySales(): Promise<LinePoint[]> {
+// 대시보드: 월별 전체 매출
+export async function getMonthlySales() {
   'use cache'
   cacheTag(STORES_TAG)
   cacheLife('hours')
@@ -93,6 +81,6 @@ export async function getMonthlySales(): Promise<LinePoint[]> {
     }
   }
   return [...map.entries()]
-    .map(([label, value]) => ({ label, value }))
-    .sort((a, b) => a.label.localeCompare(b.label))
+    .map(([month, amount]) => ({ month, amount: Math.round(amount / 10000) }))
+    .sort((a, b) => a.month.localeCompare(b.month))
 }

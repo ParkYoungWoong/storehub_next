@@ -8,20 +8,7 @@ import {
   Tooltip,
   ResponsiveContainer
 } from 'recharts'
-import { compactWon, formatEok, formatManwon } from '@/lib/format'
-import type { LinePoint } from '@/types'
-
-interface Props {
-  data: LinePoint[]
-  color?: string
-  unit?: 'eok' | 'manwon'
-}
-
-// 서버 컴포넌트는 함수를 Props로 넘길 수 없어서, 표시 단위만 문자열로 받습니다.
-const formatters = {
-  eok: formatEok,
-  manwon: formatManwon
-}
+import type { MonthlySale } from '@/types'
 
 const axisTick = {
   style: { fontFamily: 'var(--font-display)' },
@@ -37,16 +24,9 @@ const tooltipStyle = {
   padding: '8px 12px'
 }
 
-// 월별 추이 라인 차트 (대시보드 전체 추이 / 매장 상세 양쪽에서 재사용)
-// color 미지정 시 브랜드 그래디언트 스트로크 사용
-export default function MonthlyLineChart({
-  data,
-  color,
-  unit = 'manwon'
-}: Props) {
-  const stroke = color || 'url(#brandLine)'
-  const dotColor = color || '#4f46e5'
-
+// 대시보드(전체 매출)와 매장 상세(매장 하나의 매출)에서 함께 사용합니다.
+// 차트를 그리는 코드는 Recharts 사용법이라 설명하지 않고 붙여 넣습니다.
+export default function MonthlyLineChart({ data }: { data: MonthlySale[] }) {
   return (
     <ResponsiveContainer
       width="100%"
@@ -76,21 +56,21 @@ export default function MonthlyLineChart({
           vertical={false}
         />
         <XAxis
-          dataKey="label"
+          dataKey="month"
           tick={axisTick}
           axisLine={{ stroke: '#e7e9ee' }}
           tickLine={false}
-          tickFormatter={label => label.slice(2)}
+          tickFormatter={month => month.slice(2)}
         />
         <YAxis
-          width={44}
+          width={52}
           tick={axisTick}
           axisLine={false}
           tickLine={false}
-          tickFormatter={v => compactWon(Number(v))}
+          tickFormatter={v => Number(v).toLocaleString()}
         />
         <Tooltip
-          formatter={value => formatters[unit](Number(value))}
+          formatter={value => Number(value).toLocaleString()}
           contentStyle={tooltipStyle}
           labelStyle={{ color: '#17181a', fontWeight: 700, marginBottom: 2 }}
           itemStyle={{ color: '#3f444b' }}
@@ -98,12 +78,12 @@ export default function MonthlyLineChart({
         />
         <Line
           type="monotone"
-          dataKey="value"
+          dataKey="amount"
           name="매출"
-          stroke={stroke}
+          stroke="url(#brandLine)"
           strokeWidth={3}
-          dot={{ r: 3, fill: dotColor, strokeWidth: 0 }}
-          activeDot={{ r: 6, fill: '#fff', stroke: dotColor, strokeWidth: 3 }}
+          dot={{ r: 3, fill: '#4f46e5', strokeWidth: 0 }}
+          activeDot={{ r: 6, fill: '#fff', stroke: '#4f46e5', strokeWidth: 3 }}
         />
       </LineChart>
     </ResponsiveContainer>

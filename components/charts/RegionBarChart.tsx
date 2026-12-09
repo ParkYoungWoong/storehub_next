@@ -8,8 +8,6 @@ import {
   Tooltip,
   ResponsiveContainer
 } from 'recharts'
-import type { RegionSales } from '@/types'
-import { compactWon, formatEok } from '@/lib/format'
 
 const axisTick = {
   style: { fontFamily: 'var(--font-display)' },
@@ -25,7 +23,12 @@ const tooltipStyle = {
   padding: '8px 12px'
 }
 
-export default function RegionBarChart({ data }: { data: RegionSales[] }) {
+// 차트를 그리는 코드는 Recharts 사용법이라 설명하지 않고 붙여 넣습니다.
+export default function RegionBarChart({
+  data
+}: {
+  data: { region: string; total: number }[]
+}) {
   return (
     <ResponsiveContainer
       width="100%"
@@ -59,16 +62,17 @@ export default function RegionBarChart({ data }: { data: RegionSales[] }) {
           tick={axisTick}
           axisLine={{ stroke: '#e7e9ee' }}
           tickLine={false}
+          interval={0}
         />
         <YAxis
-          width={44}
+          width={52}
           tick={axisTick}
           axisLine={false}
           tickLine={false}
-          tickFormatter={v => compactWon(Number(v))}
+          tickFormatter={v => Number(v).toLocaleString()}
         />
         <Tooltip
-          formatter={value => formatEok(Number(value))}
+          formatter={value => Number(value).toLocaleString()}
           contentStyle={tooltipStyle}
           labelStyle={{ color: '#17181a', fontWeight: 700, marginBottom: 2 }}
           itemStyle={{ color: '#3f444b' }}

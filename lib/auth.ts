@@ -61,7 +61,7 @@ export const getSession = cache(async () => {
   return { accessToken: token, user }
 })
 
-// 세션 조회 + 미인증 시 로그인 페이지로 이동
+// 세션 조회 + 로그인하지 않았으면 로그인 페이지로 이동
 export async function requireSession() {
   const session = await getSession()
   // 쿠키는 남아 있는데 세션이 무효라면, 쿠키부터 지워야 로그인 페이지에 들어갈 수 있습니다.

@@ -1,66 +1,43 @@
 'use client'
-import { useEffect } from 'react'
-import {
-  MapContainer,
-  TileLayer,
-  Marker,
-  Popup,
-  Tooltip,
-  useMap
-} from 'react-leaflet'
-import L from 'leaflet'
-import Link from 'next/link'
+import { useState } from 'react'
+import dynamic from 'next/dynamic'
+import { useQuery, keepPreviousData } from '@tanstack/react-query'
 import type { Store } from '@/types'
-import { mapIcon, TILE_URL } from '@/lib/leaflet'
 
-// 기본 지역(경기) 매장에 맞춰 초기 지도 범위를 잡는 자식 컴포넌트.
-// 마커 자체는 전부 렌더링하므로 축소/이동하면 전국 매장도 볼 수 있다.
-const DEFAULT_REGION = '경기'
+// Leaflet 은 불러오는 순간 브라우저의 window 를 읽기 때문에, 서버에서는 실행할 수 없습니다.
+// ssr: false 로 브라우저에서만 불러오는데, 이 옵션은 클라이언트 컴포넌트에서만 쓸 수 있어서 파일을 나눴습니다.
+const LeafletMap = dynamic(() => import('./LeafletMap'), {
+  ssr: false,
+  loading: () => <p>지도를 불러오는 중...</p>
+})
 
-function FitToDefaultRegion({ stores }: { stores: Store[] }) {
-  const map = useMap()
-  useEffect(() => {
-    const regional = stores.filter(s => s.region === DEFAULT_REGION)
-    const focus = regional.length > 0 ? regional : stores
-    if (focus.length === 0) return
-    const bounds = L.latLngBounds(
-      focus.map(s => [s.lat, s.lng] as [number, number])
-    )
-    map.fitBounds(bounds, { padding: [40, 40] })
-  }, [map, stores])
-  return null
-}
+export default function StoreMap() {
+  const [bbox, setBbox] = useState('') // 지도에 보이는 영역 '서,남,동,북'
 
-export default function StoreMap({ stores }: { stores: Store[] }) {
+  // 보이는 영역이 바뀔 때마다 그 영역의 매장만 API로 가져옵니다.
+  // 한 번 가져온 영역은 캐시에 남아서, 다시 돌아오면 요청 없이 바로 출력합니다.
+  const { data: stores = [], isFetching } = useQuery({
+    queryKey: ['stores', bbox],
+    queryFn: async (): Promise<Store[]> => {
+      const res = await fetch(`/api/stores?bbox=${bbox}`)
+      if (!res.ok) throw new Error('매장을 가져오지 못했습니다.')
+      return res.json()
+    },
+    enabled: bbox !== '', // 지도가 영역을 알려 주기 전에는 요청하지 않습니다.
+    placeholderData: keepPreviousData // 새 영역을 가져오는 동안 이전 마커를 그대로 둡니다.
+  })
+
   return (
-    <MapContainer
-      center={[37.4, 127.2]} // 초기 중심(경기 부근). 이후엔 FitToDefaultRegion이 조정
-      zoom={9}
-      scrollWheelZoom
-      className="h-full w-full">
-      <TileLayer url={TILE_URL} />
-      {stores.map(store => (
-        <Marker
-          key={store.id}
-          position={[store.lat, store.lng]}
-          icon={mapIcon}>
-          <Popup>
-            <div className="space-y-1">
-              <p className="text-ink font-semibold">{store.name}</p>
-              <p className="text-muted text-xs">
-                {store.region} / {store.manager}
-              </p>
-              <Link
-                href={`/stores/${store.id}`}
-                className="text-brand text-xs font-semibold">
-                상세 보기 &rarr;
-              </Link>
-            </div>
-          </Popup>
-          <Tooltip>{store.name}</Tooltip>
-        </Marker>
-      ))}
-      <FitToDefaultRegion stores={stores} />
-    </MapContainer>
+    <div className="ui-card overflow-hidden p-0">
+      <p className="text-muted border-line border-b px-4 py-2.5 text-sm">
+        {isFetching
+          ? '매장을 가져오는 중...'
+          : `보이는 매장 ${stores.length}곳`}
+      </p>
+      <LeafletMap
+        stores={stores}
+        onMove={setBbox}
+      />
+    </div>
   )
 }

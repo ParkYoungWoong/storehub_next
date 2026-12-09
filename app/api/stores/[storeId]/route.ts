@@ -19,11 +19,13 @@ export async function GET(
 
   const { storeId } = await context.params // 동적 경로
   const store = await getStore(storeId)
+
   if (!store) {
     return NextResponse.json(
       { message: '존재하지 않는 매장입니다.' },
       { status: 404 }
     )
   }
+
   return NextResponse.json(store)
 }

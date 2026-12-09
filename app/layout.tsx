@@ -1,7 +1,7 @@
 import type { Metadata, Viewport } from 'next'
+import { QueryProvider } from '@/providers/query'
 import { hanken } from '@/styles/fonts'
 import 'pretendard/dist/web/variable/pretendardvariable-dynamic-subset.css'
-import 'leaflet/dist/leaflet.css'
 import './globals.css'
 
 export const metadata: Metadata = {
@@ -21,7 +21,9 @@ export default function RootLayout({ children }: LayoutProps<'/'>) {
     <html
       lang="ko"
       className={`${hanken.variable} h-full`}>
-      <body className="h-full">{children}</body>
+      <body className="h-full">
+        <QueryProvider>{children}</QueryProvider>
+      </body>
     </html>
   )
 }
