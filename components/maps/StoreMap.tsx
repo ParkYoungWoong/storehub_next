@@ -15,7 +15,7 @@ export default function StoreMap() {
   const [bbox, setBbox] = useState('') // 지도에 보이는 영역 '서,남,동,북'
 
   // 보이는 영역이 바뀔 때마다 그 영역의 매장만 API로 가져옵니다.
-  // 한 번 가져온 영역은 캐시에 남아서, 다시 돌아오면 요청 없이 바로 출력합니다.
+  // 가져온 결과는 영역마다 캐시에 남아서, 똑같은 영역으로 돌아오면 요청 없이 바로 출력합니다.
   const { data: stores = [], isFetching } = useQuery({
     queryKey: ['stores', bbox],
     queryFn: async (): Promise<Store[]> => {
