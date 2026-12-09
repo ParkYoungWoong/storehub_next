@@ -1,0 +1,266 @@
+@import 'tailwindcss';
+
+/*
+  StoreHub 운영 콘솔 - 디자인 토큰
+  브랜드 색은 --color-brand / --color-brand-2 두 값만 바꾸면
+  버튼 / 로고 / 차트 / 마커 등 전체 테마가 한 번에 바뀐다.
+*/
+@theme {
+  --color-brand: #4f46e5; /* 브랜드 메인 */
+  --color-brand-2: #7c6cf6; /* 브랜드 보조 (그래디언트 끝색) */
+
+  --color-ink: #17181a; /* 제목 / 강조 텍스트 */
+  --color-muted: #6b7280; /* 보조 텍스트 */
+  --color-canvas: #f4f6f8; /* 앱 캔버스 */
+  --color-surface: #ffffff; /* 카드 표면 */
+  --color-line: #e7e9ee; /* 경계선 */
+
+  /* 보조 색상 (데이터 / 상태) */
+  --color-blue: #1565f5;
+  --color-teal: #009a96;
+  --color-green: #2e9e3f;
+  --color-yellow: #f5a300;
+  --color-purple: #7a3ff2;
+}
+
+/* --font-hanken 은 next/font 가 <html> 에 등록하는 CSS 변수입니다. (styles/fonts.ts) */
+@theme inline {
+  --font-sans:
+    'Pretendard Variable', Pretendard, system-ui, -apple-system, 'Segoe UI',
+    Roboto, 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif;
+  --font-display:
+    var(--font-hanken), 'Pretendard Variable', Pretendard, system-ui, sans-serif;
+}
+
+@layer base {
+  html,
+  body {
+    height: 100%;
+  }
+
+  body {
+    font-family: var(--font-sans);
+    background-color: var(--color-canvas);
+    color: #2e3238;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  ::selection {
+    background: var(--color-brand);
+    color: #fff;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-brand);
+    outline-offset: 2px;
+  }
+
+  ::-webkit-scrollbar {
+    width: 11px;
+    height: 11px;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: #cfd4dc;
+    border: 3px solid var(--color-canvas);
+    border-radius: 999px;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: #b6bcc6;
+  }
+}
+
+@layer components {
+  /* 카드 */
+  .ui-card {
+    background: var(--color-surface);
+    border: 1px solid var(--color-line);
+    border-radius: 16px;
+    box-shadow:
+      0 1px 2px rgba(16, 24, 40, 0.04),
+      0 10px 28px -16px rgba(16, 24, 40, 0.12);
+  }
+
+  /* 호버 리프트(상호작용 카드) */
+  .ui-lift {
+    transition:
+      transform 0.18s ease,
+      box-shadow 0.18s ease;
+  }
+  .ui-lift:hover {
+    transform: translateY(-2px);
+    box-shadow:
+      0 6px 12px -6px rgba(16, 24, 40, 0.1),
+      0 20px 36px -18px rgba(16, 24, 40, 0.22);
+  }
+
+  /* 버튼 */
+  .ui-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    border-radius: 10px;
+    font-weight: 600;
+    transition:
+      transform 0.12s ease,
+      box-shadow 0.16s ease,
+      background-color 0.16s ease,
+      color 0.16s ease,
+      border-color 0.16s ease;
+  }
+  .ui-btn:active {
+    transform: translateY(1px);
+  }
+  .ui-btn:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+    transform: none;
+  }
+  .ui-btn-primary {
+    background-image: linear-gradient(
+      120deg,
+      var(--color-brand),
+      var(--color-brand-2)
+    );
+    color: #fff;
+    box-shadow: 0 8px 18px -8px rgba(79, 70, 229, 0.5);
+  }
+  .ui-btn-primary:hover {
+    box-shadow: 0 12px 24px -8px rgba(79, 70, 229, 0.55);
+  }
+  .ui-btn-ghost {
+    background: var(--color-surface);
+    border: 1px solid var(--color-line);
+    color: var(--color-ink);
+  }
+  .ui-btn-ghost:hover:not(:disabled) {
+    background: #f7f8fa;
+    border-color: #d8dce3;
+  }
+
+  /* 입력 */
+  .ui-input {
+    background: var(--color-surface);
+    border: 1px solid var(--color-line);
+    border-radius: 10px;
+    color: var(--color-ink);
+    transition:
+      border-color 0.15s ease,
+      box-shadow 0.15s ease;
+  }
+  .ui-input::placeholder {
+    color: #9aa0a8;
+  }
+  .ui-input:focus {
+    outline: none;
+    border-color: var(--color-brand);
+    box-shadow: 0 0 0 3px
+      color-mix(in srgb, var(--color-brand) 16%, transparent);
+  }
+
+  /* eyebrow (라틴/숫자 전용) */
+  .ui-eyebrow {
+    font-family: var(--font-display);
+    text-transform: uppercase;
+    letter-spacing: 0.14em;
+    font-weight: 600;
+  }
+
+  /* 브랜드 그래디언트 */
+  .brand-gradient {
+    background-image: linear-gradient(
+      120deg,
+      var(--color-brand) 0%,
+      var(--color-brand-2) 100%
+    );
+  }
+  .brand-gradient-text {
+    background-image: linear-gradient(
+      120deg,
+      var(--color-brand),
+      var(--color-brand-2)
+    );
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+  .brand-ribbon {
+    height: 4px;
+    background-image: linear-gradient(
+      90deg,
+      var(--color-brand),
+      var(--color-brand-2)
+    );
+  }
+
+  /* KPI 로드 인 */
+  @keyframes ui-rise {
+    from {
+      opacity: 0;
+      transform: translateY(10px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+  .ui-rise {
+    animation: ui-rise 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .ui-lift,
+    .ui-btn {
+      transition: none;
+    }
+    .ui-lift:hover {
+      transform: none;
+    }
+    .ui-rise {
+      animation: none;
+    }
+  }
+}
+
+/* Leaflet 오버라이드 */
+.leaflet-container {
+  font-family: var(--font-sans);
+  background: #e9edf2;
+}
+.leaflet-popup-content-wrapper {
+  border-radius: 12px;
+  box-shadow: 0 10px 30px rgba(16, 24, 40, 0.18);
+}
+.leaflet-popup-tip {
+  box-shadow: none;
+}
+.leaflet-bar {
+  border: none !important;
+  border-radius: 10px;
+  overflow: hidden;
+  box-shadow: 0 4px 14px rgba(16, 24, 40, 0.16);
+}
+.leaflet-bar a {
+  border: none !important;
+  color: var(--color-ink) !important;
+  font-weight: 600;
+}
+.leaflet-bar a:hover {
+  background: #f5f6f8 !important;
+  color: var(--color-brand) !important;
+}
+/* 브랜드 그래디언트 마커 */
+.map-marker > span {
+  display: block;
+  width: 16px;
+  height: 16px;
+  border-radius: 9999px;
+  background-image: linear-gradient(
+    135deg,
+    var(--color-brand),
+    var(--color-brand-2)
+  );
+  border: 2.5px solid #fff;
+  box-shadow: 0 2px 6px rgba(16, 24, 40, 0.35);
+}
