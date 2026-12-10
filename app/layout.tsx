@@ -1,7 +1,6 @@
 import type { Metadata, Viewport } from 'next'
 import { QueryProvider } from '@/providers/query'
 import { hanken } from '@/styles/fonts'
-import 'pretendard/dist/web/variable/pretendardvariable-dynamic-subset.css'
 import './globals.css'
 
 export const metadata: Metadata = {
