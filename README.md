@@ -84,7 +84,7 @@ npm run gen:db
 | 비동기 컴포넌트 스트리밍 | `app/(main)/page.tsx`                                                                                |
 | 경로 그룹                | `app/(main)`, `app/(auth)`                                                                           |
 | 경로 병렬 처리           | `app/(main)/stores/layout.tsx`, `app/(main)/stores/@modal/default.tsx`                               |
-| 경로 가로채기            | `app/(main)/stores/@modal/(.)[storeId]/page.tsx`                                                     |
+| 경로 가로채기            | `app/(main)/stores/@modal/(...)stores/[storeId]/page.tsx`                                            |
 | Proxy                    | `proxy.ts`                                                                                           |
 | API                      | `app/api/stores/route.ts`, `app/api/stores/[storeId]/route.ts`                                       |
 | 서버 액션                | `serverActions/auth.ts`, `serverActions/stores.ts`, 상세 페이지의 운영 상태 양식                     |
