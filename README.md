@@ -3,6 +3,9 @@
 전국 매장 1,000곳의 위치, 매출, 운영 현황을 확인하는 대시보드 예제입니다.
 [Next.js 16 핵심 정리](https://heropy.dev/p/n7JHmI) 글에서 설명하는 기능을 하나의 프로젝트에서 확인할 수 있습니다.
 
+데모 버전은 [storehubnext.vercel.app](https://storehubnext.vercel.app)에서 확인할 수 있습니다.
+회원가입 후 사용할 수 있으며, 데모에서 변경한 매장의 운영 상태는 초기화될 수 있습니다.
+
 ## 기술 스택
 
 - Next.js 16(App Router, Cache Components)
